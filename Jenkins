@@ -1,0 +1,58 @@
+pipeline {
+    agent any
+
+    stages {
+
+        stage('Checkout') {
+            steps {
+                echo 'Checking out source code'
+                checkout scm
+            }
+        }
+
+        stage('Build') {
+            steps {
+                echo 'Building application'
+
+                sh '''
+                    mkdir -p build
+                    cp index.html style.css build/
+                '''
+            }
+        }
+
+        stage('Test') {
+            steps {
+                echo 'Testing application'
+
+                sh '''
+                    test -f build/index.html
+                    test -f build/style.css
+                    echo "All tests passed!"
+                '''
+            }
+        }
+
+        stage('Package') {
+            steps {
+                echo 'Packaging application'
+
+                sh '''
+                    tar -czf myapp.tar.gz -C build .
+                '''
+
+                archiveArtifacts artifacts: 'myapp.tar.gz'
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'Pipeline completed successfully!'
+        }
+
+        failure {
+            echo 'Pipeline failed. Check the console output.'
+        }
+    }
+}
